@@ -1,0 +1,3559 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>請款與開票資料管理系統 | 企業財務管理平台</title>
+  <style>
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-sidebar: #0f172a;
+      --bg-sidebar-hover: #1e293b;
+      --bg-sidebar-active: #2563eb;
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --text-inverse: #f8fafc;
+
+      --border-light: #e2e8f0;
+      --border-medium: #cbd5e1;
+
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --info: #0284c7;
+      --info-soft: #f0f9ff;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+      --shadow-lg: 0 14px 32px rgba(15, 23, 42, 0.14);
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --sidebar-width: 264px;
+      --topbar-height: 64px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum";
+    }
+
+    /* Layout */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--bg-sidebar);
+      color: var(--text-inverse);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 40;
+      transition: transform 0.25s ease;
+    }
+
+    .sidebar-brand {
+      padding: 20px 20px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    }
+
+    .brand-text h1 {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      color: #ffffff;
+    }
+
+    .brand-text span {
+      display: block;
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .sidebar-section-label {
+      padding: 18px 20px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #64748b;
+      text-transform: uppercase;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 12px 20px;
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      margin-bottom: 4px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s ease, color 0.15s ease;
+      font-family: inherit;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-sidebar-hover);
+      color: #ffffff;
+    }
+
+    .nav-item.active {
+      background: var(--bg-sidebar-active);
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    .nav-item-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .nav-item svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      opacity: 0.9;
+    }
+
+    .nav-badge {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      min-width: 22px;
+      text-align: center;
+    }
+
+    .nav-item.active .nav-badge {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .sidebar-footer {
+      padding: 14px 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(15, 23, 42, 0.6);
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: #334155;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .user-meta {
+      min-width: 0;
+    }
+
+    .user-meta strong {
+      display: block;
+      font-size: 13px;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .user-meta span {
+      display: block;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    /* Main Content */
+    .main-area {
+      flex: 1;
+      margin-left: var(--sidebar-width);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      height: var(--topbar-height);
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-light);
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .menu-toggle {
+      display: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .page-heading h2 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .page-heading p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 11px;
+      width: 16px;
+      height: 16px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-box input {
+      width: 240px;
+      padding: 8px 12px 8px 34px;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      font-size: 13px;
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-family: inherit;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .pill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .dot-live {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--success);
+    }
+
+    .content-wrapper {
+      padding: 24px 28px 40px;
+      max-width: 1480px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .page-section {
+      display: none;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .page-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 15px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border-color: var(--border-medium);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-subtle);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    .btn-success:hover {
+      background: #047857;
+    }
+
+    .btn-danger-outline {
+      background: var(--bg-surface);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .btn-danger-outline:hover {
+      background: var(--danger-soft);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+
+    /* Cards & Grids */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+    }
+
+    .kpi-card.accent-blue::before { background: var(--primary); }
+    .kpi-card.accent-green::before { background: var(--success); }
+    .kpi-card.accent-amber::before { background: var(--warning); }
+    .kpi-card.accent-rose::before { background: var(--danger); }
+
+    .kpi-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .kpi-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .kpi-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .kpi-icon.blue { background: var(--primary-soft); color: var(--primary); }
+    .kpi-icon.green { background: var(--success-soft); color: var(--success); }
+    .kpi-icon.amber { background: var(--warning-soft); color: var(--warning); }
+    .kpi-icon.rose { background: var(--danger-soft); color: var(--danger); }
+
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin: 12px 0 6px;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--primary);
+      transition: width 0.35s ease;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .grid-equal {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .card-body {
+      padding: 20px;
+    }
+
+    /* Filter bar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .select-input, .text-input, textarea.text-input {
+      padding: 8px 12px;
+      border: 1px solid var(--border-medium);
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--text-primary);
+      background: var(--bg-surface);
+      font-family: inherit;
+    }
+
+    .select-input:focus, .text-input:focus, textarea.text-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    thead th {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-weight: 700;
+      text-align: left;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border-light);
+      white-space: nowrap;
+      font-size: 12px;
+    }
+
+    tbody td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-primary);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-success { background: var(--success-soft); color: #065f46; }
+    .badge-warning { background: var(--warning-soft); color: #92400e; }
+    .badge-danger { background: var(--danger-soft); color: #991b1b; }
+    .badge-info { background: var(--info-soft); color: #075985; }
+    .badge-primary { background: var(--primary-soft); color: #1e40af; }
+    .badge-neutral { background: #f1f5f9; color: #475569; }
+    .badge-purple { background: var(--purple-soft); color: #5b21b6; }
+
+    /* Bar Chart on Dashboard */
+    .chart-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .chart-row-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+
+    .chart-row-head strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .chart-bar-track {
+      height: 11px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .chart-bar-billed {
+      background: var(--success);
+      height: 100%;
+    }
+
+    .chart-bar-verifying {
+      background: var(--warning);
+      height: 100%;
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-light);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+    }
+
+    /* Donut chart */
+    .donut-layout {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .donut-center-wrap {
+      position: relative;
+      width: 170px;
+      height: 170px;
+      flex-shrink: 0;
+    }
+
+    .donut-center-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .donut-center-text strong {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .donut-center-text span {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .donut-stats {
+      flex: 1;
+      min-width: 180px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .donut-stat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+    }
+
+    /* Checklist & Reconciliation cards */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .mini-stat {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .mini-stat span {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .mini-stat strong {
+      display: block;
+      font-size: 20px;
+      font-weight: 800;
+      margin-top: 4px;
+      color: var(--text-primary);
+    }
+
+    /* Document Preview (Payment Request & Invoice Draft) */
+    .split-workspace {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .doc-paper {
+      background: #ffffff;
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-md);
+      padding: 28px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .doc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 2px solid var(--text-primary);
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      gap: 16px;
+    }
+
+    .doc-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--text-primary);
+    }
+
+    .doc-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 18px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 18px;
+      font-size: 12.5px;
+    }
+
+    .doc-meta-item span {
+      color: var(--text-muted);
+      display: block;
+      font-size: 11px;
+    }
+
+    .doc-meta-item strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .doc-totals {
+      margin-top: 16px;
+      margin-left: auto;
+      max-width: 300px;
+      font-size: 13px;
+    }
+
+    .doc-total-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .doc-total-row.grand {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary);
+      border-bottom: 2px solid var(--text-primary);
+      padding: 10px 0;
+    }
+
+    .invoice-frame {
+      border: 2px solid #334155;
+      border-radius: 6px;
+      padding: 20px;
+      background: #fffdf7;
+    }
+
+    .invoice-stamp {
+      display: inline-block;
+      border: 2px solid var(--danger);
+      color: var(--danger);
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      transform: rotate(-3deg);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 620px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h3 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      font-size: 20px;
+      line-height: 1;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .modal-close:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      background: var(--bg-subtle);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-field.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-field label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: slideUp 0.2s ease;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 35;
+    }
+
+    /* Responsive */
+    @media (max-width: 1180px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .grid-2, .split-workspace, .grid-equal {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .sidebar-overlay.open {
+        display: block;
+      }
+      .main-area {
+        margin-left: 0;
+      }
+      .menu-toggle {
+        display: inline-flex;
+      }
+      .search-box input {
+        width: 165px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .topbar {
+        padding: 0 16px;
+      }
+      .content-wrapper {
+        padding: 16px;
+      }
+      .search-box {
+        display: none;
+      }
+    }
+
+    /* Print Styling for 請款單 & 開票草稿 */
+    @media print {
+      .sidebar, .topbar, .no-print, .toast-container, .modal-backdrop {
+        display: none !important;
+      }
+      .main-area {
+        margin-left: 0 !important;
+      }
+      .content-wrapper {
+        padding: 0 !important;
+      }
+      .doc-paper {
+        box-shadow: none !important;
+        border: 1px solid #000 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar(false)"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2"/>
+            <line x1="7" y1="9" x2="17" y2="9"/>
+            <line x1="7" y1="13" x2="13" y2="13"/>
+            <line x1="7" y1="17" x2="11" y2="17"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>請款開票管理系統</h1>
+          <span>Enterprise Billing &amp; Invoice</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="主導覽列">
+        <div class="sidebar-section-label">總覽與核心作業</div>
+        <button class="nav-item active" data-page="dashboard" onclick="navigateTo('dashboard')">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            <span>首頁儀表板</span>
+          </span>
+        </button>
+
+        <button class="nav-item" data-page="contracts" onclick="navigateTo('contracts')">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>合約資料管理</span>
+          </span>
+        </button>
+
+        <button class="nav-item" data-page="milestones" onclick="navigateTo('milestones')">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+            <span>付款里程碑管理</span>
+          </span>
+        </button>
+
+        <button class="nav-item" data-page="certificates" onclick="navigateTo('certificates')">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>履約資料與憑證管理</span>
+          </span>
+        </button>
+
+        <div class="sidebar-section-label">請款與開票流程</div>
+        <button class="nav-item" data-page="reconciliation" onclick="navigateTo('reconciliation')">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            <span>請款核對</span>
+          </span>
+          <span class="nav-badge" id="navPendingBadge">0</span>
+        </button>
+
+        <button class="nav-item" data-page="billing" onclick="navigateTo('billing')">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>請款單產生</span>
+          </span>
+        </button>
+
+        <button class="nav-item" data-page="invoices" onclick="navigateTo('invoices')">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            <span>開票資料草稿</span>
+          </span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="user-avatar">胡</div>
+          <div class="user-meta">
+            <strong>胡予翼 · 財務管理部</strong>
+            <span>統一編號：53918204</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" onclick="toggleSidebar(true)" aria-label="開啟導覽選單">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="page-heading">
+            <h2 id="topbarTitle">首頁儀表板</h2>
+            <p id="topbarDesc">掌握企業合約金額、請款進度與待核對財務案件總覽</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="globalSearch" placeholder="搜尋合約編號、客戶或案名..." oninput="handleGlobalSearch(this.value)" />
+          </div>
+          <span class="pill-tag"><span class="dot-live"></span>幣別：TWD (含稅 5%)</span>
+          <button class="btn btn-secondary btn-sm" onclick="resetDemoData()" title="恢復系統預設虛構示範資料">
+            重設示範資料
+          </button>
+        </div>
+      </header>
+
+      <main class="content-wrapper">
+
+        <!-- 1. 首頁儀表板 -->
+        <section id="page-dashboard" class="page-section active">
+          <div class="kpi-grid" id="dashboardKpis"></div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">各合約請款執行進度</div>
+                  <div class="card-subtitle">比較合約總金額、已請款金額與核對中金額分佈</div>
+                </div>
+                <button class="btn btn-secondary btn-sm" onclick="navigateTo('contracts')">管理合約</button>
+              </div>
+              <div class="card-body" id="dashboardContractBars"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">付款里程碑狀態分佈</div>
+                  <div class="card-subtitle">依目前全部付款期數統計案件比例</div>
+                </div>
+                <button class="btn btn-secondary btn-sm" onclick="navigateTo('milestones')">查看全部</button>
+              </div>
+              <div class="card-body" id="dashboardMilestoneDonut"></div>
+            </div>
+          </div>
+
+          <div class="grid-equal">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">待核對案件優先清單</div>
+                  <div class="card-subtitle">需要財務人員進行憑證與金額覆核的案件</div>
+                </div>
+                <button class="btn btn-primary btn-sm" onclick="navigateTo('reconciliation')">前往請款核對</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>核對單號</th>
+                      <th>合約與期別</th>
+                      <th class="text-right">請款含稅金額</th>
+                      <th>狀態</th>
+                      <th class="text-right">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashboardPendingTable"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">近期到期與可請款里程碑</div>
+                  <div class="card-subtitle">掌握即將觸發請款條件的付款節點</div>
+                </div>
+                <button class="btn btn-secondary btn-sm" onclick="navigateTo('billing')">產生請款單</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>合約案名</th>
+                      <th>里程碑期別</th>
+                      <th>預計日期</th>
+                      <th class="text-right">金額</th>
+                      <th>狀態</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashboardUpcomingTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. 合約資料管理 -->
+        <section id="page-contracts" class="page-section">
+          <div class="summary-strip" id="contractsSummary"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">合約資料主檔</div>
+                <div class="card-subtitle">管理客戶統一編號、合約期間、含稅總金額與結案狀態</div>
+              </div>
+              <button class="btn btn-primary" onclick="openContractModal()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                新增合約資料
+              </button>
+            </div>
+            <div class="card-body">
+              <div class="toolbar">
+                <div class="filter-group">
+                  <select class="select-input" id="contractStatusFilter" onchange="renderContracts()">
+                    <option value="ALL">全部合約狀態</option>
+                    <option value="執行中">執行中</option>
+                    <option value="驗收中">驗收中</option>
+                    <option value="已結案">已結案</option>
+                  </select>
+                </div>
+                <div style="font-size:12px;color:var(--text-muted);" id="contractCountLabel"></div>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>合約編號</th>
+                      <th>專案 / 合約名稱</th>
+                      <th>客戶名稱 (統編)</th>
+                      <th>合約期間</th>
+                      <th class="text-right">合約總金額(含稅)</th>
+                      <th class="text-right">已請款比例</th>
+                      <th>狀態</th>
+                      <th class="text-right">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="contractsTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. 付款里程碑管理 -->
+        <section id="page-milestones" class="page-section">
+          <div class="summary-strip" id="milestonesSummary"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">付款里程碑明細</div>
+                <div class="card-subtitle">追蹤各合約分期比例、驗收付款條件與請款進度</div>
+              </div>
+              <button class="btn btn-primary" onclick="openMilestoneModal()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                新增付款里程碑
+              </button>
+            </div>
+            <div class="card-body">
+              <div class="toolbar">
+                <div class="filter-group">
+                  <select class="select-input" id="milestoneContractFilter" onchange="renderMilestones()">
+                    <option value="ALL">全部合約</option>
+                  </select>
+                  <select class="select-input" id="milestoneStatusFilter" onchange="renderMilestones()">
+                    <option value="ALL">全部狀態</option>
+                    <option value="未達成">未達成</option>
+                    <option value="可請款">可請款</option>
+                    <option value="核對中">核對中</option>
+                    <option value="已請款">已請款</option>
+                    <option value="已收款">已收款</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>里程碑編號</th>
+                      <th>所屬合約</th>
+                      <th>期別名稱</th>
+                      <th class="text-center">比例</th>
+                      <th class="text-right">金額(含稅)</th>
+                      <th>預計日期</th>
+                      <th>付款條件說明</th>
+                      <th>狀態</th>
+                      <th class="text-right">快速作業</th>
+                    </tr>
+                  </thead>
+                  <tbody id="milestonesTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. 履約資料與憑證管理 -->
+        <section id="page-certificates" class="page-section">
+          <div class="summary-strip" id="certificatesSummary"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">履約資料與驗收憑證庫</div>
+                <div class="card-subtitle">管理驗收證明書、完工報告、交貨簽收單與附件審查狀態</div>
+              </div>
+              <button class="btn btn-primary" onclick="openCertificateModal()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                登錄履約憑證
+              </button>
+            </div>
+            <div class="card-body">
+              <div class="toolbar">
+                <div class="filter-group">
+                  <select class="select-input" id="certStatusFilter" onchange="renderCertificates()">
+                    <option value="ALL">全部憑證狀態</option>
+                    <option value="已核可">已核可</option>
+                    <option value="待審核">待審核</option>
+                    <option value="待補件">待補件</option>
+                  </select>
+                  <select class="select-input" id="certTypeFilter" onchange="renderCertificates()">
+                    <option value="ALL">全部憑證類型</option>
+                    <option value="驗收證明書">驗收證明書</option>
+                    <option value="出貨簽收單">出貨簽收單</option>
+                    <option value="完工結算報告">完工結算報告</option>
+                    <option value="合約簽署正本">合約簽署正本</option>
+                    <option value="保固切結書">保固切結書</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>憑證編號</th>
+                      <th>關聯合約 / 里程碑</th>
+                      <th>憑證類型</th>
+                      <th>文件名稱與檔案</th>
+                      <th>提交日期</th>
+                      <th>審核狀態</th>
+                      <th class="text-right">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="certificatesTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. 請款核對 -->
+        <section id="page-reconciliation" class="page-section">
+          <div class="summary-strip" id="reconciliationSummary"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">請款前資料核對工作台</div>
+                <div class="card-subtitle">逐筆檢核合約金額、履約憑證齊全度、保留款扣減與 5% 營業稅計算</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="toolbar">
+                <div class="filter-group">
+                  <select class="select-input" id="reconStatusFilter" onchange="renderReconciliation()">
+                    <option value="ALL">全部核對狀態</option>
+                    <option value="待核對">待核對</option>
+                    <option value="核對通過">核對通過</option>
+                    <option value="退回補正">退回補正</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>核對單號</th>
+                      <th>合約與期別</th>
+                      <th>憑證檢核</th>
+                      <th class="text-right">未稅金額</th>
+                      <th class="text-right">營業稅 (5%)</th>
+                      <th class="text-right">扣款/保留款</th>
+                      <th class="text-right">實請金額(含稅)</th>
+                      <th>核對狀態</th>
+                      <th class="text-right">覆核作業</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reconciliationTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. 請款單產生 -->
+        <section id="page-billing" class="page-section">
+          <div class="split-workspace">
+            <div class="card no-print">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">請款單清單與建立</div>
+                  <div class="card-subtitle">從核對通過案件產生請款單，或點選檢視正式格式</div>
+                </div>
+                <button class="btn btn-primary btn-sm" onclick="openNewBillingModal()">
+                  + 建立新請款單
+                </button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>請款單號</th>
+                      <th>客戶名稱</th>
+                      <th class="text-right">實請金額</th>
+                      <th>狀態</th>
+                      <th class="text-right">檢視</th>
+                    </tr>
+                  </thead>
+                  <tbody id="billingListBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div id="billingPreviewContainer"></div>
+          </div>
+        </section>
+
+        <!-- 7. 開票資料草稿 -->
+        <section id="page-invoices" class="page-section">
+          <div class="split-workspace">
+            <div class="card no-print">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">開票資料草稿列表</div>
+                  <div class="card-subtitle">檢核買受人抬頭、統一編號與稅額明細，準備匯出開立發票</div>
+                </div>
+                <button class="btn btn-primary btn-sm" onclick="openInvoiceDraftModal()">
+                  + 新增開票草稿
+                </button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>草稿編號</th>
+                      <th>買受人 / 統編</th>
+                      <th class="text-right">含稅總計</th>
+                      <th>狀態</th>
+                      <th class="text-right">檢視/編輯</th>
+                    </tr>
+                  </thead>
+                  <tbody id="invoiceDraftListBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div id="invoicePreviewContainer"></div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal Container -->
+  <div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target === this) closeModal()">
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 id="modalTitle">視窗標題</h3>
+        <button class="modal-close" onclick="closeModal()" aria-label="關閉">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script>
+    const STORAGE_KEY = "hyy_billing_invoice_system_v1";
+
+    const PAGE_META = {
+      dashboard: {
+        title: "首頁儀表板",
+        desc: "掌握企業合約金額、請款進度與待核對財務案件總覽"
+      },
+      contracts: {
+        title: "合約資料管理",
+        desc: "維護企業客戶合約主檔、含稅總價、執行期間與客戶統編"
+      },
+      milestones: {
+        title: "付款里程碑管理",
+        desc: "控管各階段付款比例、驗收條件與請款狀態流轉"
+      },
+      certificates: {
+        title: "履約資料與憑證管理",
+        desc: "彙整驗收證明、完工報告與簽收憑證，確保請款依據完整"
+      },
+      reconciliation: {
+        title: "請款核對",
+        desc: "比對合約、憑證與稅額保留款計算，執行財務放行或退回補正"
+      },
+      billing: {
+        title: "請款單產生",
+        desc: "自動帶入核對通過資料生成標準請款單並支援列印預覽"
+      },
+      invoices: {
+        title: "開票資料草稿",
+        desc: "驗證買受人統一編號與三聯式/電子發票品項明細草稿"
+      }
+    };
+
+    function createInitialDemoData() {
+      return {
+        contracts: [
+          {
+            id: "CT-2026-001",
+            name: "智慧廠房電力監控系統建置合約",
+            clientName: "台達精機股份有限公司",
+            taxId: "24589102",
+            contact: "陳志明 協理",
+            startDate: "2026-02-01",
+            endDate: "2026-12-31",
+            totalAmount: 4200000,
+            status: "執行中",
+            bankInfo: "玉山銀行(808) 新竹分行 0123-940-008812"
+          },
+          {
+            id: "CT-2026-002",
+            name: "企業雲端 ERP 二期整合開發專案",
+            clientName: "宏遠數位科技股份有限公司",
+            taxId: "53104876",
+            contact: "林雅婷 經理",
+            startDate: "2026-04-01",
+            endDate: "2027-03-31",
+            totalAmount: 2850000,
+            status: "執行中",
+            bankInfo: "國泰世華(013) 敦南分行 022-03-501928-1"
+          },
+          {
+            id: "CT-2026-003",
+            name: "北區變電站自動化設備採購與測試案",
+            clientName: "華城機電工程股份有限公司",
+            taxId: "12894035",
+            contact: "黃建國 處長",
+            startDate: "2026-01-15",
+            endDate: "2026-11-30",
+            totalAmount: 5600000,
+            status: "驗收中",
+            bankInfo: "兆豐銀行(017) 台北分行 201-09-08123-4"
+          },
+          {
+            id: "CT-2026-004",
+            name: "台北總部機電系統年度維護保養合約",
+            clientName: "永豐商業大樓管理顧問有限公司",
+            taxId: "84210953",
+            contact: "張家豪 主任",
+            startDate: "2026-01-01",
+            endDate: "2026-12-31",
+            totalAmount: 1260000,
+            status: "執行中",
+            bankInfo: "第一銀行(007) 忠孝路分行 103-10-099123"
+          },
+          {
+            id: "CT-2025-018",
+            name: "半導體無塵室空調效能優化工程",
+            clientName: "聯瑞半導體材料股份有限公司",
+            taxId: "70831249",
+            contact: "吳佩珊 課長",
+            startDate: "2025-09-01",
+            endDate: "2026-10-31",
+            totalAmount: 3150000,
+            status: "已結案",
+            bankInfo: "中國信託(822) 科學園區分行 309-540-112980"
+          }
+        ],
+        milestones: [
+          {
+            id: "MS-001",
+            contractId: "CT-2026-001",
+            phase: "第一期：簽約啟動款",
+            percent: 30,
+            amount: 1260000,
+            dueDate: "2026-02-15",
+            condition: "雙方完成合約用印並交付系統規格書",
+            status: "已收款"
+          },
+          {
+            id: "MS-002",
+            contractId: "CT-2026-001",
+            phase: "第二期：設備到場與安裝款",
+            percent: 40,
+            amount: 1680000,
+            dueDate: "2026-09-20",
+            condition: "電力監控主機及感測器到廠並完成點交",
+            status: "已請款"
+          },
+          {
+            id: "MS-003",
+            contractId: "CT-2026-001",
+            phase: "第三期：整廠系統驗收尾款",
+            percent: 30,
+            amount: 1260000,
+            dueDate: "2026-12-20",
+            condition: "完成72小時連續負載測試並取得驗收證明",
+            status: "核對中"
+          },
+          {
+            id: "MS-004",
+            contractId: "CT-2026-002",
+            phase: "第一期：需求訪談與系統設計款",
+            percent: 30,
+            amount: 855000,
+            dueDate: "2026-05-10",
+            condition: "完成UI/UX原型與資料庫架構審查",
+            status: "已收款"
+          },
+          {
+            id: "MS-005",
+            contractId: "CT-2026-002",
+            phase: "第二期：核心模組上線測試款",
+            percent: 40,
+            amount: 1140000,
+            dueDate: "2026-12-05",
+            condition: "完成財務與進銷存模組UAT使用者測試",
+            status: "核對中"
+          },
+          {
+            id: "MS-006",
+            contractId: "CT-2026-002",
+            phase: "第三期：正式上線與教育訓練尾款",
+            percent: 30,
+            amount: 855000,
+            dueDate: "2027-03-15",
+            condition: "系統正式切換上線滿一個月並交付操作手冊",
+            status: "未達成"
+          },
+          {
+            id: "MS-007",
+            contractId: "CT-2026-003",
+            phase: "第一期：備料與製造預付款",
+            percent: 30,
+            amount: 1680000,
+            dueDate: "2026-02-01",
+            condition: "提交銀行履約保證函與開工報告",
+            status: "已收款"
+          },
+          {
+            id: "MS-008",
+            contractId: "CT-2026-003",
+            phase: "第二期：變電設備交貨點收款",
+            percent: 50,
+            amount: 2800000,
+            dueDate: "2026-08-30",
+            condition: "設備運抵變電站並通過出廠耐壓測試報告",
+            status: "已請款"
+          },
+          {
+            id: "MS-009",
+            contractId: "CT-2026-003",
+            phase: "第三期：竣工正式驗收款",
+            percent: 20,
+            amount: 1120000,
+            dueDate: "2026-12-10",
+            condition: "取得台電併聯測試合格文件及正式驗收單",
+            status: "可請款"
+          },
+          {
+            id: "MS-010",
+            contractId: "CT-2026-004",
+            phase: "上半年度維護保養費",
+            percent: 50,
+            amount: 630000,
+            dueDate: "2026-07-05",
+            condition: "完成1-6月定期巡檢紀錄表彙整",
+            status: "已收款"
+          },
+          {
+            id: "MS-011",
+            contractId: "CT-2026-004",
+            phase: "下半年度維護保養費",
+            percent: 50,
+            amount: 630000,
+            dueDate: "2026-12-28",
+            condition: "完成7-12月保養報告與年度電氣安全檢測",
+            status: "核對中"
+          },
+          {
+            id: "MS-012",
+            contractId: "CT-2025-018",
+            phase: "全案驗收與保固結算款",
+            percent: 100,
+            amount: 3150000,
+            dueDate: "2026-10-20",
+            condition: "無塵室潔淨度與能耗指標達標驗收完成",
+            status: "已收款"
+          }
+        ],
+        certificates: [
+          {
+            id: "CERT-2026-011",
+            contractId: "CT-2026-001",
+            milestoneId: "MS-002",
+            type: "出貨簽收單",
+            title: "PLC電力監控主機與CT比流器點交簽收單",
+            fileName: "CT001_設備點交單_已簽章.pdf",
+            submitDate: "2026-09-18",
+            status: "已核可",
+            note: "廠務課長已簽收，序號核對無誤"
+          },
+          {
+            id: "CERT-2026-012",
+            contractId: "CT-2026-001",
+            milestoneId: "MS-003",
+            type: "驗收證明書",
+            title: "智慧廠房72小時連續負載測試驗收報告書",
+            fileName: "CT001_72HR測試報告_v2.pdf",
+            submitDate: "2026-12-04",
+            status: "待審核",
+            note: "待財務確認測試日期與合約約定一致"
+          },
+          {
+            id: "CERT-2026-013",
+            contractId: "CT-2026-002",
+            milestoneId: "MS-005",
+            type: "驗收證明書",
+            title: "ERP二期核心模組UAT測試簽核表",
+            fileName: "ERP_UAT_Signoff_20261202.pdf",
+            submitDate: "2026-12-02",
+            status: "已核可",
+            note: "客戶資訊部PM已完成電子簽核"
+          },
+          {
+            id: "CERT-2026-014",
+            contractId: "CT-2026-003",
+            milestoneId: "MS-009",
+            type: "完工結算報告",
+            title: "北區變電站併聯試運轉完工報告書",
+            fileName: "Substation_Completion_Report.pdf",
+            submitDate: "2026-12-06",
+            status: "已核可",
+            note: "已附台電併聯測試紀錄表"
+          },
+          {
+            id: "CERT-2026-015",
+            contractId: "CT-2026-004",
+            milestoneId: "MS-011",
+            type: "完工結算報告",
+            title: "2026下半年度機電巡檢暨年度安檢彙總表",
+            fileName: "2026H2_Maintenance_Log.xlsx",
+            submitDate: "2026-12-07",
+            status: "待補件",
+            note: "尚缺11月份消防發電機試運轉照片附件"
+          },
+          {
+            id: "CERT-2026-016",
+            contractId: "CT-2025-018",
+            milestoneId: "MS-012",
+            type: "保固切結書",
+            title: "無塵室空調效能優化工程二年保固書",
+            fileName: "CT2025018_Warranty_Signed.pdf",
+            submitDate: "2026-10-18",
+            status: "已核可",
+            note: "正本已歸檔財務室"
+          }
+        ],
+        reconciliations: [
+          {
+            id: "REC-2026-021",
+            contractId: "CT-2026-001",
+            milestoneId: "MS-003",
+            certId: "CERT-2026-012",
+            untaxedAmount: 1200000,
+            taxAmount: 60000,
+            deduction: 0,
+            payableAmount: 1260000,
+            status: "待核對",
+            reviewer: "待指派",
+            remark: "需覆核72小時負載測試報告日期與保固起算日"
+          },
+          {
+            id: "REC-2026-022",
+            contractId: "CT-2026-002",
+            milestoneId: "MS-005",
+            certId: "CERT-2026-013",
+            untaxedAmount: 1085714,
+            taxAmount: 54286,
+            deduction: 0,
+            payableAmount: 1140000,
+            status: "待核對",
+            reviewer: "待指派",
+            remark: "UAT測試已簽核，請確認含稅尾差進位方式"
+          },
+          {
+            id: "REC-2026-023",
+            contractId: "CT-2026-004",
+            milestoneId: "MS-011",
+            certId: "CERT-2026-015",
+            untaxedAmount: 600000,
+            taxAmount: 30000,
+            deduction: 15000,
+            payableAmount: 615000,
+            status: "退回補正",
+            reviewer: "胡予翼",
+            remark: "依合約扣減11月延遲巡檢違約金15,000元，並請補齊現場照片"
+          },
+          {
+            id: "REC-2026-019",
+            contractId: "CT-2026-001",
+            milestoneId: "MS-002",
+            certId: "CERT-2026-011",
+            untaxedAmount: 1600000,
+            taxAmount: 80000,
+            deduction: 0,
+            payableAmount: 1680000,
+            status: "核對通過",
+            reviewer: "胡予翼",
+            remark: "設備點交齊全，已轉入請款作業"
+          },
+          {
+            id: "REC-2026-020",
+            contractId: "CT-2026-003",
+            milestoneId: "MS-009",
+            certId: "CERT-2026-014",
+            untaxedAmount: 1066667,
+            taxAmount: 53333,
+            deduction: 0,
+            payableAmount: 1120000,
+            status: "核對通過",
+            reviewer: "胡予翼",
+            remark: "完工報告與併聯合格函齊備，可立即開立請款單"
+          }
+        ],
+        billingRequests: [
+          {
+            id: "PR-2026-081",
+            contractId: "CT-2026-001",
+            milestoneId: "MS-002",
+            reconciliationId: "REC-2026-019",
+            issueDate: "2026-09-22",
+            dueDate: "2026-10-22",
+            untaxedAmount: 1600000,
+            taxAmount: 80000,
+            deduction: 0,
+            totalAmount: 1680000,
+            status: "已送出請款",
+            notes: "匯款帳號請依合約指定之玉山銀行新竹分行帳號匯入。"
+          },
+          {
+            id: "PR-2026-082",
+            contractId: "CT-2026-003",
+            milestoneId: "MS-008",
+            reconciliationId: "",
+            issueDate: "2026-09-02",
+            dueDate: "2026-10-02",
+            untaxedAmount: 2666667,
+            taxAmount: 133333,
+            deduction: 0,
+            totalAmount: 2800000,
+            status: "已送出請款",
+            notes: "附出廠耐壓測試報告及交貨簽收正本影本。"
+          },
+          {
+            id: "PR-2026-083",
+            contractId: "CT-2026-003",
+            milestoneId: "MS-009",
+            reconciliationId: "REC-2026-020",
+            issueDate: "2026-12-08",
+            dueDate: "2027-01-07",
+            untaxedAmount: 1066667,
+            taxAmount: 53333,
+            deduction: 0,
+            totalAmount: 1120000,
+            status: "待開立發票",
+            notes: "第三期竣工正式驗收款，請款核對已通過。"
+          }
+        ],
+        invoiceDrafts: [
+          {
+            id: "INV-D-2026-041",
+            billingId: "PR-2026-081",
+            contractId: "CT-2026-001",
+            invoiceType: "三聯式電子發票 (B2B)",
+            buyerName: "台達精機股份有限公司",
+            buyerTaxId: "24589102",
+            taxType: "應稅 (5%)",
+            itemDesc: "智慧廠房電力監控系統－第二期設備到場及安裝工程款",
+            qty: 1,
+            unitPrice: 1600000,
+            untaxedAmount: 1600000,
+            taxAmount: 80000,
+            totalAmount: 1680000,
+            draftDate: "2026-09-22",
+            remark: "合約編號 CT-2026-001 / 請款單 PR-2026-081",
+            status: "已匯出開票"
+          },
+          {
+            id: "INV-D-2026-042",
+            billingId: "PR-2026-083",
+            contractId: "CT-2026-003",
+            invoiceType: "三聯式電子發票 (B2B)",
+            buyerName: "華城機電工程股份有限公司",
+            buyerTaxId: "12894035",
+            taxType: "應稅 (5%)",
+            itemDesc: "北區變電站自動化設備採購與測試－第三期竣工驗收款",
+            qty: 1,
+            unitPrice: 1066667,
+            untaxedAmount: 1066667,
+            taxAmount: 53333,
+            totalAmount: 1120000,
+            draftDate: "2026-12-08",
+            remark: "合約編號 CT-2026-003 / 請款單 PR-2026-083",
+            status: "待開立確認"
+          },
+          {
+            id: "INV-D-2026-043",
+            billingId: "PR-2026-082",
+            contractId: "CT-2026-003",
+            invoiceType: "三聯式統一發票",
+            buyerName: "華城機電工程股份有限公司",
+            buyerTaxId: "12894035",
+            taxType: "應稅 (5%)",
+            itemDesc: "北區變電站自動化設備－第二期交貨點收款",
+            qty: 1,
+            unitPrice: 2666667,
+            untaxedAmount: 2666667,
+            taxAmount: 133333,
+            totalAmount: 2800000,
+            draftDate: "2026-09-02",
+            remark: "合約編號 CT-2026-003 / 請款單 PR-2026-082",
+            status: "已匯出開票"
+          }
+        ]
+      };
+    }
+
+    let appState = loadState();
+    let currentPage = "dashboard";
+    let searchKeyword = "";
+    let selectedBillingId = appState.billingRequests[2]?.id || appState.billingRequests[0]?.id || null;
+    let selectedInvoiceId = appState.invoiceDrafts[1]?.id || appState.invoiceDrafts[0]?.id || null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.contracts) && Array.isArray(parsed.milestones)) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.warn("Unable to read saved state", e);
+      }
+      return createInitialDemoData();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn("Unable to save state", e);
+      }
+    }
+
+    function resetDemoData() {
+      appState = createInitialDemoData();
+      selectedBillingId = appState.billingRequests[2]?.id || appState.billingRequests[0]?.id || null;
+      selectedInvoiceId = appState.invoiceDrafts[1]?.id || appState.invoiceDrafts[0]?.id || null;
+      saveState();
+      renderAll();
+      showToast("已重設為預設企業示範資料");
+    }
+
+    // Formatters & Helpers
+    function formatTWD(val) {
+      const n = Math.round(Number(val) || 0);
+      return "NT$ " + n.toLocaleString("zh-TW");
+    }
+
+    function formatNumber(val) {
+      return Math.round(Number(val) || 0).toLocaleString("zh-TW");
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getContract(contractId) {
+      return appState.contracts.find(c => c.id === contractId) || null;
+    }
+
+    function getMilestone(milestoneId) {
+      return appState.milestones.find(m => m.id === milestoneId) || null;
+    }
+
+    function getCertificate(certId) {
+      return appState.certificates.find(c => c.id === certId) || null;
+    }
+
+    function badgeClass(status) {
+      const map = {
+        "執行中": "badge-info",
+        "驗收中": "badge-warning",
+        "已結案": "badge-success",
+        "未達成": "badge-neutral",
+        "可請款": "badge-primary",
+        "核對中": "badge-warning",
+        "已請款": "badge-purple",
+        "已收款": "badge-success",
+        "已核可": "badge-success",
+        "待審核": "badge-warning",
+        "待補件": "badge-danger",
+        "待核對": "badge-warning",
+        "核對通過": "badge-success",
+        "退回補正": "badge-danger",
+        "已送出請款": "badge-success",
+        "待開立發票": "badge-primary",
+        "草稿編輯中": "badge-neutral",
+        "待開立確認": "badge-warning",
+        "已匯出開票": "badge-success"
+      };
+      return map[status] || "badge-neutral";
+    }
+
+    function computeFinancialMetrics() {
+      const totalContractAmount = appState.contracts.reduce((sum, c) => sum + Number(c.totalAmount || 0), 0);
+      const billedStatuses = new Set(["已請款", "已收款"]);
+      const billedAmount = appState.milestones
+        .filter(m => billedStatuses.has(m.status))
+        .reduce((sum, m) => sum + Number(m.amount || 0), 0);
+      const collectedAmount = appState.milestones
+        .filter(m => m.status === "已收款")
+        .reduce((sum, m) => sum + Number(m.amount || 0), 0);
+      const pendingBillingAmount = Math.max(0, totalContractAmount - billedAmount);
+      const pendingReviewCount = appState.reconciliations.filter(
+        r => r.status === "待核對" || r.status === "退回補正"
+      ).length;
+      const pendingOnlyCount = appState.reconciliations.filter(r => r.status === "待核對").length;
+
+      return {
+        totalContractAmount,
+        billedAmount,
+        collectedAmount,
+        pendingBillingAmount,
+        pendingReviewCount,
+        pendingOnlyCount
+      };
+    }
+
+    // Navigation
+    function navigateTo(page) {
+      if (!PAGE_META[page]) return;
+      currentPage = page;
+
+      document.querySelectorAll(".nav-item").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.page === page);
+      });
+
+      document.querySelectorAll(".page-section").forEach(sec => {
+        sec.classList.toggle("active", sec.id === "page-" + page);
+      });
+
+      document.getElementById("topbarTitle").textContent = PAGE_META[page].title;
+      document.getElementById("topbarDesc").textContent = PAGE_META[page].desc;
+
+      toggleSidebar(false);
+      renderCurrentPage();
+    }
+
+    function toggleSidebar(open) {
+      const sb = document.getElementById("sidebar");
+      const ov = document.getElementById("sidebarOverlay");
+      sb.classList.toggle("open", open);
+      ov.classList.toggle("open", open);
+    }
+
+    function handleGlobalSearch(val) {
+      searchKeyword = val.trim().toLowerCase();
+      renderCurrentPage();
+    }
+
+    function matchesSearch(fields) {
+      if (!searchKeyword) return true;
+      return fields.some(f => String(f || "").toLowerCase().includes(searchKeyword));
+    }
+
+    function updateNavBadges() {
+      const metrics = computeFinancialMetrics();
+      const badge = document.getElementById("navPendingBadge");
+      badge.textContent = metrics.pendingReviewCount;
+      badge.style.display = metrics.pendingReviewCount > 0 ? "inline-block" : "none";
+    }
+
+    function renderAll() {
+      updateNavBadges();
+      renderDashboard();
+      renderContracts();
+      renderMilestones();
+      renderCertificates();
+      renderReconciliation();
+      renderBillingPage();
+      renderInvoicesPage();
+    }
+
+    function renderCurrentPage() {
+      updateNavBadges();
+      switch (currentPage) {
+        case "dashboard": renderDashboard(); break;
+        case "contracts": renderContracts(); break;
+        case "milestones": renderMilestones(); break;
+        case "certificates": renderCertificates(); break;
+        case "reconciliation": renderReconciliation(); break;
+        case "billing": renderBillingPage(); break;
+        case "invoices": renderInvoicesPage(); break;
+      }
+    }
+
+    // 1. Dashboard Renderer
+    function renderDashboard() {
+      const m = computeFinancialMetrics();
+      const billedRatio = m.totalContractAmount > 0 ? Math.round((m.billedAmount / m.totalContractAmount) * 100) : 0;
+      const pendingRatio = 100 - billedRatio;
+
+      document.getElementById("dashboardKpis").innerHTML = `
+        <div class="kpi-card accent-blue">
+          <div class="kpi-top">
+            <span class="kpi-label">合約總金額</span>
+            <div class="kpi-icon blue">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+          </div>
+          <div class="kpi-value num">${formatTWD(m.totalContractAmount)}</div>
+          <div class="kpi-sub">
+            <span>有效合約共 ${appState.contracts.length} 筆</span>
+            <span>含 5% 營業稅</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>
+        </div>
+
+        <div class="kpi-card accent-green">
+          <div class="kpi-top">
+            <span class="kpi-label">已請款金額</span>
+            <div class="kpi-icon green">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+          </div>
+          <div class="kpi-value num">${formatTWD(m.billedAmount)}</div>
+          <div class="kpi-sub">
+            <span>佔合約總額 ${billedRatio}%</span>
+            <span>已入帳 ${formatTWD(m.collectedAmount)}</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${billedRatio}%;background:var(--success)"></div></div>
+        </div>
+
+        <div class="kpi-card accent-amber">
+          <div class="kpi-top">
+            <span class="kpi-label">待請款金額</span>
+            <div class="kpi-icon amber">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+            </div>
+          </div>
+          <div class="kpi-value num">${formatTWD(m.pendingBillingAmount)}</div>
+          <div class="kpi-sub">
+            <span>尚餘比例 ${pendingRatio}%</span>
+            <span>含核對中與未到期期別</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pendingRatio}%;background:var(--warning)"></div></div>
+        </div>
+
+        <div class="kpi-card accent-rose" style="cursor:pointer" onclick="navigateTo('reconciliation')">
+          <div class="kpi-top">
+            <span class="kpi-label">待核對案件</span>
+            <div class="kpi-icon rose">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </div>
+          </div>
+          <div class="kpi-value num">${m.pendingReviewCount} <span style="font-size:15px;font-weight:600;color:var(--text-muted)">件</span></div>
+          <div class="kpi-sub">
+            <span>待財務審核 ${m.pendingOnlyCount} 件</span>
+            <span style="color:var(--primary);font-weight:600">前往核對 &rarr;</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${Math.min(100, m.pendingReviewCount * 20)}%;background:var(--danger)"></div></div>
+        </div>
+      `;
+
+      // Contract Progress Bars
+      const barsHtml = appState.contracts.map(c => {
+        const ms = appState.milestones.filter(item => item.contractId === c.id);
+        const billed = ms.filter(x => x.status === "已請款" || x.status === "已收款").reduce((s, x) => s + x.amount, 0);
+        const verifying = ms.filter(x => x.status === "核對中" || x.status === "可請款").reduce((s, x) => s + x.amount, 0);
+        const pBilled = c.totalAmount ? Math.round((billed / c.totalAmount) * 100) : 0;
+        const pVerifying = c.totalAmount ? Math.min(100 - pBilled, Math.round((verifying / c.totalAmount) * 100)) : 0;
+
+        return `
+          <div>
+            <div class="chart-row-head">
+              <strong>${escapeHtml(c.id)} · ${escapeHtml(c.name)}</strong>
+              <span class="num" style="color:var(--text-secondary)">${formatTWD(billed)} / ${formatTWD(c.totalAmount)} (${pBilled}%)</span>
+            </div>
+            <div class="chart-bar-track">
+              <div class="chart-bar-billed" style="width:${pBilled}%" title="已請款 ${pBilled}%"></div>
+              <div class="chart-bar-verifying" style="width:${pVerifying}%" title="核對中/可請款 ${pVerifying}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("dashboardContractBars").innerHTML = `
+        <div class="chart-list">${barsHtml}</div>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-dot" style="background:var(--success)"></span>已請款 / 已收款</span>
+          <span class="legend-item"><span class="legend-dot" style="background:var(--warning)"></span>核對中 / 可請款</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#e2e8f0"></span>尚未到期</span>
+        </div>
+      `;
+
+      // Donut Chart for Milestone Statuses
+      const statusGroups = [
+        { label: "已收款", color: "#059669" },
+        { label: "已請款", color: "#7c3aed" },
+        { label: "核對中", color: "#d97706" },
+        { label: "可請款", color: "#2563eb" },
+        { label: "未達成", color: "#94a3b8" }
+      ];
+      const totalMs = appState.milestones.length || 1;
+      let offset = 0;
+      const radius = 64;
+      const circumference = 2 * Math.PI * radius;
+
+      const circles = statusGroups.map(g => {
+        const count = appState.milestones.filter(x => x.status === g.label).length;
+        const len = (count / totalMs) * circumference;
+        const svgEl = count > 0
+          ? `<circle cx="85" cy="85" r="${radius}" fill="none" stroke="${g.color}" stroke-width="20" stroke-dasharray="${len} ${circumference - len}" stroke-dashoffset="${-offset}" transform="rotate(-90 85 85)"/>`
+          : "";
+        offset += len;
+        return { ...g, count, svgEl };
+      });
+
+      document.getElementById("dashboardMilestoneDonut").innerHTML = `
+        <div class="donut-layout">
+          <div class="donut-center-wrap">
+            <svg width="170" height="170" viewBox="0 0 170 170">
+              <circle cx="85" cy="85" r="${radius}" fill="none" stroke="#f1f5f9" stroke-width="20"/>
+              ${circles.map(c => c.svgEl).join("")}
+            </svg>
+            <div class="donut-center-text">
+              <strong class="num">${appState.milestones.length}</strong>
+              <span>付款期數總計</span>
+            </div>
+          </div>
+          <div class="donut-stats">
+            ${circles.map(c => `
+              <div class="donut-stat-row">
+                <span class="legend-item"><span class="legend-dot" style="background:${c.color}"></span>${c.label}</span>
+                <strong class="num">${c.count} 期</strong>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+
+      // Pending Reconciliation Table
+      const pendingItems = appState.reconciliations.filter(r => r.status !== "核對通過");
+      const pendingBody = document.getElementById("dashboardPendingTable");
+      if (pendingItems.length === 0) {
+        pendingBody.innerHTML = `<tr><td colspan="5" class="empty-state">目前沒有待核對案件，所有請款案件皆已核對完成。</td></tr>`;
+      } else {
+        pendingBody.innerHTML = pendingItems.map(r => {
+          const c = getContract(r.contractId);
+          const ms = getMilestone(r.milestoneId);
+          return `
+            <tr>
+              <td><strong>${escapeHtml(r.id)}</strong></td>
+              <td>
+                <div style="font-weight:600">${escapeHtml(c ? c.name : r.contractId)}</div>
+                <div style="font-size:12px;color:var(--text-muted)">${escapeHtml(ms ? ms.phase : "")}</div>
+              </td>
+              <td class="text-right num"><strong>${formatTWD(r.payableAmount)}</strong></td>
+              <td><span class="badge ${badgeClass(r.status)}">${escapeHtml(r.status)}</span></td>
+              <td class="text-right">
+                <button class="btn btn-secondary btn-sm" onclick="navigateTo('reconciliation')">審核</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      // Upcoming Milestones Table
+      const upcoming = appState.milestones
+        .filter(ms => ms.status !== "已收款")
+        .slice()
+        .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
+        .slice(0, 5);
+      const upBody = document.getElementById("dashboardUpcomingTable");
+      upBody.innerHTML = upcoming.map(ms => {
+        const c = getContract(ms.contractId);
+        return `
+          <tr>
+            <td><strong>${escapeHtml(c ? c.clientName : ms.contractId)}</strong></td>
+            <td>${escapeHtml(ms.phase)}</td>
+            <td class="num">${escapeHtml(ms.dueDate)}</td>
+            <td class="text-right num">${formatTWD(ms.amount)}</td>
+            <td><span class="badge ${badgeClass(ms.status)}">${escapeHtml(ms.status)}</span></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // 2. Contracts Page
+    function renderContracts() {
+      const statusFilter = document.getElementById("contractStatusFilter").value;
+      const filtered = appState.contracts.filter(c => {
+        const matchStatus = statusFilter === "ALL" || c.status === statusFilter;
+        const matchText = matchesSearch([c.id, c.name, c.clientName, c.taxId, c.contact]);
+        return matchStatus && matchText;
+      });
+
+      const totalAmt = appState.contracts.reduce((s, c) => s + Number(c.totalAmount || 0), 0);
+      const activeCount = appState.contracts.filter(c => c.status === "執行中").length;
+      const closedCount = appState.contracts.filter(c => c.status === "已結案").length;
+
+      document.getElementById("contractsSummary").innerHTML = `
+        <div class="mini-stat"><span>合約總筆數</span><strong class="num">${appState.contracts.length} 份</strong></div>
+        <div class="mini-stat"><span>執行中合約</span><strong class="num">${activeCount} 份</strong></div>
+        <div class="mini-stat"><span>已結案合約</span><strong class="num">${closedCount} 份</strong></div>
+        <div class="mini-stat"><span>累計合約含稅總額</span><strong class="num">${formatTWD(totalAmt)}</strong></div>
+      `;
+
+      document.getElementById("contractCountLabel").textContent = `顯示 ${filtered.length} / ${appState.contracts.length} 筆合約`;
+
+      const tbody = document.getElementById("contractsTableBody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="empty-state">查無符合條件的合約資料</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(c => {
+        const ms = appState.milestones.filter(x => x.contractId === c.id);
+        const billed = ms.filter(x => x.status === "已請款" || x.status === "已收款").reduce((s, x) => s + x.amount, 0);
+        const pct = c.totalAmount ? Math.round((billed / c.totalAmount) * 100) : 0;
+
+        return `
+          <tr>
+            <td><strong>${escapeHtml(c.id)}</strong></td>
+            <td>
+              <div style="font-weight:600">${escapeHtml(c.name)}</div>
+              <div style="font-size:12px;color:var(--text-muted)">聯絡窗口：${escapeHtml(c.contact)}</div>
+            </td>
+            <td>
+              <div>${escapeHtml(c.clientName)}</div>
+              <div style="font-size:12px;color:var(--text-muted)" class="num">統編：${escapeHtml(c.taxId)}</div>
+            </td>
+            <td class="num" style="font-size:12.5px">${escapeHtml(c.startDate)} ~ ${escapeHtml(c.endDate)}</td>
+            <td class="text-right num"><strong>${formatTWD(c.totalAmount)}</strong></td>
+            <td class="text-right num">
+              <div>${pct}%</div>
+              <div class="progress-track" style="height:5px;margin-top:4px"><div class="progress-fill" style="width:${pct}%"></div></div>
+            </td>
+            <td><span class="badge ${badgeClass(c.status)}">${escapeHtml(c.status)}</span></td>
+            <td class="text-right">
+              <button class="btn btn-secondary btn-sm" onclick="openContractModal('${escapeHtml(c.id)}')">編輯</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function openContractModal(contractId) {
+      const existing = contractId ? getContract(contractId) : null;
+      document.getElementById("modalTitle").textContent = existing ? `編輯合約資料 (${existing.id})` : "新增合約資料";
+      document.getElementById("modalBody").innerHTML = `
+        <form id="contractForm" class="form-grid">
+          <div class="form-field">
+            <label>合約編號</label>
+            <input class="text-input" name="id" required value="${escapeHtml(existing ? existing.id : `CT-2026-00${appState.contracts.length + 1}`)}" ${existing ? "readonly" : ""}/>
+          </div>
+          <div class="form-field">
+            <label>合約狀態</label>
+            <select class="select-input" name="status">
+              ${["執行中", "驗收中", "已結案"].map(s => `<option value="${s}" ${existing?.status === s ? "selected" : ""}>${s}</option>`).join("")}
+            </select>
+          </div>
+          <div class="form-field full">
+            <label>合約 / 專案名稱</label>
+            <input class="text-input" name="name" required placeholder="例如：智慧廠房電力監控系統建置合約" value="${escapeHtml(existing?.name || "")}"/>
+          </div>
+          <div class="form-field">
+            <label>客戶公司名稱</label>
+            <input class="text-input" name="clientName" required value="${escapeHtml(existing?.clientName || "")}"/>
+          </div>
+          <div class="form-field">
+            <label>統一編號 (8碼)</label>
+            <input class="text-input" name="taxId" required maxlength="8" pattern="\\d{8}" placeholder="例如：24589102" value="${escapeHtml(existing?.taxId || "")}"/>
+          </div>
+          <div class="form-field">
+            <label>合約總金額 (含稅 TWD)</label>
+            <input class="text-input" type="number" name="totalAmount" required min="1" value="${existing?.totalAmount || 1000000}"/>
+          </div>
+          <div class="form-field">
+            <label>客戶窗口</label>
+            <input class="text-input" name="contact" required value="${escapeHtml(existing?.contact || "")}"/>
+          </div>
+          <div class="form-field">
+            <label>合約起始日</label>
+            <input class="text-input" type="date" name="startDate" required value="${escapeHtml(existing?.startDate || "2026-12-01")}"/>
+          </div>
+          <div class="form-field">
+            <label>合約到期日</label>
+            <input class="text-input" type="date" name="endDate" required value="${escapeHtml(existing?.endDate || "2027-11-30")}"/>
+          </div>
+          <div class="form-field full">
+            <label>收款指定銀行帳戶</label>
+            <input class="text-input" name="bankInfo" value="${escapeHtml(existing?.bankInfo || "玉山銀行(808) 新竹分行 0123-940-008812")}"/>
+          </div>
+        </form>
+      `;
+      document.getElementById("modalFooter").innerHTML = `
+        <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+        <button class="btn btn-primary" onclick="saveContract('${escapeHtml(existing?.id || "")}')">儲存合約</button>
+      `;
+      openModal();
+    }
+
+    function saveContract(editId) {
+      const form = document.getElementById("contractForm");
+      if (!form.reportValidity()) return;
+      const fd = new FormData(form);
+      const record = {
+        id: fd.get("id").trim(),
+        name: fd.get("name").trim(),
+        clientName: fd.get("clientName").trim(),
+        taxId: fd.get("taxId").trim(),
+        contact: fd.get("contact").trim(),
+        startDate: fd.get("startDate"),
+        endDate: fd.get("endDate"),
+        totalAmount: Number(fd.get("totalAmount")),
+        status: fd.get("status"),
+        bankInfo: fd.get("bankInfo").trim()
+      };
+
+      if (editId) {
+        const idx = appState.contracts.findIndex(c => c.id === editId);
+        if (idx >= 0) appState.contracts[idx] = record;
+        showToast(`已更新合約 ${record.id}`);
+      } else {
+        if (appState.contracts.some(c => c.id === record.id)) {
+          showToast("合約編號已存在，請更換編號");
+          return;
+        }
+        appState.contracts.unshift(record);
+        showToast(`已新增合約 ${record.id}`);
+      }
+      saveState();
+      closeModal();
+      renderAll();
+    }
+
+    // 3. Milestones Page
+    function renderMilestones() {
+      const contractSelect = document.getElementById("milestoneContractFilter");
+      const currentContractVal = contractSelect.value || "ALL";
+      contractSelect.innerHTML = `<option value="ALL">全部合約</option>` +
+        appState.contracts.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.id)} · ${escapeHtml(c.clientName)}</option>`).join("");
+      contractSelect.value = currentContractVal;
+
+      const statusVal = document.getElementById("milestoneStatusFilter").value;
+      const filtered = appState.milestones.filter(ms => {
+        const c = getContract(ms.contractId);
+        const matchC = currentContractVal === "ALL" || ms.contractId === currentContractVal;
+        const matchS = statusVal === "ALL" || ms.status === statusVal;
+        const matchT = matchesSearch([ms.id, ms.phase, ms.condition, ms.contractId, c?.name, c?.clientName]);
+        return matchC && matchS && matchT;
+      });
+
+      const readyAmt = appState.milestones.filter(x => x.status === "可請款" || x.status === "核對中").reduce((s, x) => s + x.amount, 0);
+      const collectedAmt = appState.milestones.filter(x => x.status === "已收款").reduce((s, x) => s + x.amount, 0);
+
+      document.getElementById("milestonesSummary").innerHTML = `
+        <div class="mini-stat"><span>里程碑總期數</span><strong class="num">${appState.milestones.length} 期</strong></div>
+        <div class="mini-stat"><span>可請款 / 核對中金額</span><strong class="num">${formatTWD(readyAmt)}</strong></div>
+        <div class="mini-stat"><span>已收款結清金額</span><strong class="num">${formatTWD(collectedAmt)}</strong></div>
+      `;
+
+      const tbody = document.getElementById("milestonesTableBody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="empty-state">查無符合條件的付款里程碑</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(ms => {
+        const c = getContract(ms.contractId);
+        let actionBtn = `<button class="btn btn-secondary btn-sm" onclick="openMilestoneModal('${escapeHtml(ms.id)}')">編輯</button>`;
+        if (ms.status === "未達成") {
+          actionBtn = `<button class="btn btn-primary btn-sm" onclick="advanceMilestone('${escapeHtml(ms.id)}', '可請款')">標記可請款</button>`;
+        } else if (ms.status === "可請款") {
+          actionBtn = `<button class="btn btn-primary btn-sm" onclick="sendMilestoneToRecon('${escapeHtml(ms.id)}')">送請款核對</button>`;
+        } else if (ms.status === "已請款") {
+          actionBtn = `<button class="btn btn-success btn-sm" onclick="advanceMilestone('${escapeHtml(ms.id)}', '已收款')">登錄收款</button>`;
+        }
+
+        return `
+          <tr>
+            <td><strong>${escapeHtml(ms.id)}</strong></td>
+            <td>
+              <div style="font-weight:600">${escapeHtml(c ? c.name : ms.contractId)}</div>
+              <div style="font-size:12px;color:var(--text-muted)">${escapeHtml(ms.contractId)}</div>
+            </td>
+            <td>${escapeHtml(ms.phase)}</td>
+            <td class="text-center num">${ms.percent}%</td>
+            <td class="text-right num"><strong>${formatTWD(ms.amount)}</strong></td>
+            <td class="num">${escapeHtml(ms.dueDate)}</td>
+            <td style="max-width:240px;font-size:12.5px;color:var(--text-secondary)">${escapeHtml(ms.condition)}</td>
+            <td><span class="badge ${badgeClass(ms.status)}">${escapeHtml(ms.status)}</span></td>
+            <td class="text-right">${actionBtn}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function advanceMilestone(msId, nextStatus) {
+      const ms = getMilestone(msId);
+      if (!ms) return;
+      ms.status = nextStatus;
+      saveState();
+      renderAll();
+      showToast(`里程碑 ${ms.id} 已更新為「${nextStatus}」`);
+    }
+
+    function sendMilestoneToRecon(msId) {
+      const ms = getMilestone(msId);
+      if (!ms) return;
+      ms.status = "核對中";
+      const existingRecon = appState.reconciliations.find(r => r.milestoneId === msId);
+      if (!existingRecon) {
+        const untaxed = Math.round(ms.amount / 1.05);
+        const tax = ms.amount - untaxed;
+        const linkedCert = appState.certificates.find(cert => cert.milestoneId === msId);
+        appState.reconciliations.unshift({
+          id: `REC-2026-0${appState.reconciliations.length + 20}`,
+          contractId: ms.contractId,
+          milestoneId: ms.id,
+          certId: linkedCert ? linkedCert.id : "",
+          untaxedAmount: untaxed,
+          taxAmount: tax,
+          deduction: 0,
+          payableAmount: ms.amount,
+          status: "待核對",
+          reviewer: "待指派",
+          remark: "由付款里程碑發起請款核對"
+        });
+      }
+      saveState();
+      renderAll();
+      showToast(`已將 ${ms.phase} 送入「請款核對」佇列`);
+    }
+
+    function openMilestoneModal(msId) {
+      const existing = msId ? getMilestone(msId) : null;
+      document.getElementById("modalTitle").textContent = existing ? `編輯付款里程碑 (${existing.id})` : "新增付款里程碑";
+      document.getElementById("modalBody").innerHTML = `
+        <form id="milestoneForm" class="form-grid">
+          <div class="form-field">
+            <label>里程碑編號</label>
+            <input class="text-input" name="id" required value="${escapeHtml(existing ? existing.id : `MS-0${appState.milestones.length + 1}`)}" ${existing ? "readonly" : ""}/>
+          </div>
+          <div class="form-field">
+            <label>所屬合約</label>
+            <select class="select-input" name="contractId">
+              ${appState.contracts.map(c => `<option value="${escapeHtml(c.id)}" ${existing?.contractId === c.id ? "selected" : ""}>${escapeHtml(c.id)} · ${escapeHtml(c.clientName)}</option>`).join("")}
+            </select>
+          </div>
+          <div class="form-field full">
+            <label>期別名稱</label>
+            <input class="text-input" name="phase" required placeholder="例如：第二期：系統測試款" value="${escapeHtml(existing?.phase || "")}"/>
+          </div>
+          <div class="form-field">
+            <label>付款比例 (%)</label>
+            <input class="text-input" type="number" name="percent" required min="1" max="100" value="${existing?.percent || 30}"/>
+          </div>
+          <div class="form-field">
+            <label>付款金額 (含稅 TWD)</label>
+            <input class="text-input" type="number" name="amount" required min="1" value="${existing?.amount || 500000}"/>
+          </div>
+          <div class="form-field">
+            <label>預計請款日期</label>
+            <input class="text-input" type="date" name="dueDate" required value="${escapeHtml(existing?.dueDate || "2026-12-25")}"/>
+          </div>
+          <div class="form-field">
+            <label>目前狀態</label>
+            <select class="select-input" name="status">
+              ${["未達成", "可請款", "核對中", "已請款", "已收款"].map(s => `<option value="${s}" ${existing?.status === s ? "selected" : ""}>${s}</option>`).join("")}
+            </select>
+          </div>
+          <div class="form-field full">
+            <label>付款條件說明</label>
+            <textarea class="text-input" name="condition" rows="2" required>${escapeHtml(existing?.condition || "")}</textarea>
+          </div>
+        </form>
+      `;
+      document.getElementById("modalFooter").innerHTML = `
+        <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+        <button class="btn btn-primary" onclick="saveMilestone('${escapeHtml(existing?.id || "")}')">儲存里程碑</button>
+      `;
+      openModal();
+    }
+
+    function saveMilestone(editId) {
+      const form = document.getElementById("milestoneForm");
+      if (!form.reportValidity()) return;
+      const fd = new FormData(form);
+      const record = {
+        id: fd.get("id").trim(),
+        contractId: fd.get("contractId"),
+        phase: fd.get("phase").trim(),
+        percent: Number(fd.get("percent")),
+        amount: Number(fd.get("amount")),
+        dueDate: fd.get("dueDate"),
+        status: fd.get("status"),
+        condition: fd.get("condition").trim()
+      };
+      if (editId) {
+        const idx = appState.milestones.findIndex(m => m.id === editId);
+        if (idx >= 0) appState.milestones[idx] = record;
+        showToast(`已更新里程碑 ${record.id}`);
+      } else {
+        appState.milestones.push(record);
+        showToast(`已新增里程碑 ${record.id}`);
+      }
+      saveState();
+      closeModal();
+      renderAll();
+    }
+
+    // 4. Certificates Page
+    function renderCertificates() {
+      const statusF = document.getElementById("certStatusFilter").value;
+      const typeF = document.getElementById("certTypeFilter").value;
+
+      const filtered = appState.certificates.filter(cert => {
+        const c = getContract(cert.contractId);
+        const matchS = statusF === "ALL" || cert.status === statusF;
+        const matchTy = typeF === "ALL" || cert.type === typeF;
+        const matchTxt = matchesSearch([cert.id, cert.title, cert.fileName, cert.contractId, c?.name, c?.clientName]);
+        return matchS && matchTy && matchTxt;
+      });
+
+      const approved = appState.certificates.filter(c => c.status === "已核可").length;
+      const pending = appState.certificates.filter(c => c.status === "待審核").length;
+      const missing = appState.certificates.filter(c => c.status === "待補件").length;
+
+      document.getElementById("certificatesSummary").innerHTML = `
+        <div class="mini-stat"><span>憑證總筆數</span><strong class="num">${appState.certificates.length} 件</strong></div>
+        <div class="mini-stat"><span>已核可歸檔</span><strong class="num" style="color:var(--success)">${approved} 件</strong></div>
+        <div class="mini-stat"><span>待財務審核</span><strong class="num" style="color:var(--warning)">${pending} 件</strong></div>
+        <div class="mini-stat"><span>待補件追蹤</span><strong class="num" style="color:var(--danger)">${missing} 件</strong></div>
+      `;
+
+      const tbody = document.getElementById("certificatesTableBody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="empty-state">查無符合條件的履約憑證</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(cert => {
+        const c = getContract(cert.contractId);
+        const ms = getMilestone(cert.milestoneId);
+        return `
+          <tr>
+            <td><strong>${escapeHtml(cert.id)}</strong></td>
+            <td>
+              <div style="font-weight:600">${escapeHtml(c ? c.name : cert.contractId)}</div>
+              <div style="font-size:12px;color:var(--text-muted)">${escapeHtml(ms ? ms.phase : cert.milestoneId)}</div>
+            </td>
+            <td><span class="badge badge-neutral">${escapeHtml(cert.type)}</span></td>
+            <td>
+              <div style="font-weight:600">${escapeHtml(cert.title)}</div>
+              <div style="font-size:12px;color:var(--primary)">附件：${escapeHtml(cert.fileName)}</div>
+            </td>
+            <td class="num">${escapeHtml(cert.submitDate)}</td>
+            <td><span class="badge ${badgeClass(cert.status)}">${escapeHtml(cert.status)}</span></td>
+            <td class="text-right">
+              <div style="display:inline-flex;gap:6px">
+                <button class="btn btn-secondary btn-sm" onclick="inspectCertificate('${escapeHtml(cert.id)}')">檢視</button>
+                ${cert.status !== "已核可" ? `<button class="btn btn-success btn-sm" onclick="approveCertificate('${escapeHtml(cert.id)}')">核可</button>` : ""}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function approveCertificate(certId) {
+      const cert = getCertificate(certId);
+      if (!cert) return;
+      cert.status = "已核可";
+      saveState();
+      renderAll();
+      showToast(`憑證 ${cert.id} 已核可歸檔`);
+    }
+
+    function inspectCertificate(certId) {
+      const cert = getCertificate(certId);
+      if (!cert) return;
+      const c = getContract(cert.contractId);
+      const ms = getMilestone(cert.milestoneId);
+      document.getElementById("modalTitle").textContent = `履約憑證詳情 (${cert.id})`;
+      document.getElementById("modalBody").innerHTML = `
+        <div class="doc-meta-grid">
+          <div class="doc-meta-item"><span>憑證類型</span><strong>${escapeHtml(cert.type)}</strong></div>
+          <div class="doc-meta-item"><span>審核狀態</span><strong>${escapeHtml(cert.status)}</strong></div>
+          <div class="doc-meta-item"><span>關聯合約</span><strong>${escapeHtml(c ? `${c.id} ${c.name}` : cert.contractId)}</strong></div>
+          <div class="doc-meta-item"><span>對應期別</span><strong>${escapeHtml(ms ? ms.phase : cert.milestoneId)}</strong></div>
+          <div class="doc-meta-item"><span>附件檔名</span><strong>${escapeHtml(cert.fileName)}</strong></div>
+          <div class="doc-meta-item"><span>提交日期</span><strong class="num">${escapeHtml(cert.submitDate)}</strong></div>
+        </div>
+        <div style="padding:14px;border:1px dashed var(--border-medium);border-radius:8px;background:var(--bg-subtle);font-size:13px">
+          <strong>備註與審查意見：</strong>
+          <p style="margin-top:6px;color:var(--text-secondary)">${escapeHtml(cert.note || "無")}</p>
+        </div>
+      `;
+      document.getElementById("modalFooter").innerHTML = `
+        ${cert.status !== "已核可" ? `<button class="btn btn-success" onclick="approveCertificate('${escapeHtml(cert.id)}');closeModal()">確認核可憑證</button>` : ""}
+        <button class="btn btn-secondary" onclick="closeModal()">關閉</button>
+      `;
+      openModal();
+    }
+
+    function openCertificateModal() {
+      document.getElementById("modalTitle").textContent = "登錄履約資料與憑證";
+      document.getElementById("modalBody").innerHTML = `
+        <form id="certForm" class="form-grid">
+          <div class="form-field">
+            <label>憑證編號</label>
+            <input class="text-input" name="id" required value="CERT-2026-0${appState.certificates.length + 11}"/>
+          </div>
+          <div class="form-field">
+            <label>憑證類型</label>
+            <select class="select-input" name="type">
+              <option value="驗收證明書">驗收證明書</option>
+              <option value="出貨簽收單">出貨簽收單</option>
+              <option value="完工結算報告">完工結算報告</option>
+              <option value="合約簽署正本">合約簽署正本</option>
+              <option value="保固切結書">保固切結書</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>關聯合約</label>
+            <select class="select-input" name="contractId">
+              ${appState.contracts.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.id)} · ${escapeHtml(c.clientName)}</option>`).join("")}
+            </select>
+          </div>
+          <div class="form-field">
+            <label>關聯里程碑</label>
+            <select class="select-input" name="milestoneId">
+              ${appState.milestones.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.id)} · ${escapeHtml(m.phase)}</option>`).join("")}
+            </select>
+          </div>
+          <div class="form-field full">
+            <label>文件標題</label>
+            <input class="text-input" name="title" required placeholder="例如：系統上線正式驗收簽核證明"/>
+          </div>
+          <div class="form-field">
+            <label>附件檔案名稱</label>
+            <input class="text-input" name="fileName" required value="Acceptance_Signed_2026.pdf"/>
+          </div>
+          <div class="form-field">
+            <label>提交日期</label>
+            <input class="text-input" type="date" name="submitDate" required value="2026-12-08"/>
+          </div>
+          <div class="form-field full">
+            <label>備註說明</label>
+            <textarea class="text-input" name="note" rows="2"></textarea>
+          </div>
+        </form>
+      `;
+      document.getElementById("modalFooter").innerHTML = `
+        <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+        <button class="btn btn-primary" onclick="saveCertificate()">儲存憑證</button>
+      `;
+      openModal();
+    }
+
+    function saveCertificate() {
+      const form = document.getElementById("certForm");
+      if (!form.reportValidity()) return;
+      const fd = new FormData(form);
+      const record = {
+        id: fd.get("id").trim(),
+        contractId: fd.get("contractId"),
+        milestoneId: fd.get("milestoneId"),
+        type: fd.get("type"),
+        title: fd.get("title").trim(),
+        fileName: fd.get("fileName").trim(),
+        submitDate: fd.get("submitDate"),
+        status: "待審核",
+        note: fd.get("note").trim()
+      };
+      appState.certificates.unshift(record);
+      saveState();
+      closeModal();
+      renderAll();
+      showToast(`已登錄履約憑證 ${record.id}`);
+    }
+
+    // 5. Reconciliation Page
+    function renderReconciliation() {
+      const statusF = document.getElementById("reconStatusFilter").value;
+      const filtered = appState.reconciliations.filter(r => {
+        const c = getContract(r.contractId);
+        const ms = getMilestone(r.milestoneId);
+        const matchS = statusF === "ALL" || r.status === statusF;
+        const matchT = matchesSearch([r.id, r.contractId, c?.name, c?.clientName, ms?.phase]);
+        return matchS && matchT;
+      });
+
+      const pendingCount = appState.reconciliations.filter(r => r.status === "待核對").length;
+      const rejectedCount = appState.reconciliations.filter(r => r.status === "退回補正").length;
+      const passedAmt = appState.reconciliations.filter(r => r.status === "核對通過").reduce((s, r) => s + r.payableAmount, 0);
+
+      document.getElementById("reconciliationSummary").innerHTML = `
+        <div class="mini-stat"><span>待核對案件</span><strong class="num" style="color:var(--warning)">${pendingCount} 件</strong></div>
+        <div class="mini-stat"><span>退回補正中</span><strong class="num" style="color:var(--danger)">${rejectedCount} 件</strong></div>
+        <div class="mini-stat"><span>已核對通過金額</span><strong class="num" style="color:var(--success)">${formatTWD(passedAmt)}</strong></div>
+      `;
+
+      const tbody = document.getElementById("reconciliationTableBody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="empty-state">查無符合條件的核對案件</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => {
+        const c = getContract(r.contractId);
+        const ms = getMilestone(r.milestoneId);
+        const cert = getCertificate(r.certId);
+        const certBadge = cert
+          ? `<span class="badge ${badgeClass(cert.status)}">${escapeHtml(cert.type)}：${escapeHtml(cert.status)}</span>`
+          : `<span class="badge badge-danger">未關聯憑證</span>`;
+
+        return `
+          <tr>
+            <td><strong>${escapeHtml(r.id)}</strong></td>
+            <td>
+              <div style="font-weight:600">${escapeHtml(c ? c.name : r.contractId)}</div>
+              <div style="font-size:12px;color:var(--text-muted)">${escapeHtml(ms ? ms.phase : r.milestoneId)}</div>
+              <div style="font-size:11.5px;color:var(--text-secondary);margin-top:2px">${escapeHtml(r.remark)}</div>
+            </td>
+            <td>${certBadge}</td>
+            <td class="text-right num">${formatTWD(r.untaxedAmount)}</td>
+            <td class="text-right num">${formatTWD(r.taxAmount)}</td>
+            <td class="text-right num" style="color:${r.deduction > 0 ? "var(--danger)" : "var(--text-muted)"}">${r.deduction > 0 ? "-" + formatTWD(r.deduction) : "NT$ 0"}</td>
+            <td class="text-right num"><strong>${formatTWD(r.payableAmount)}</strong></td>
+            <td><span class="badge ${badgeClass(r.status)}">${escapeHtml(r.status)}</span></td>
+            <td class="text-right">
+              <div style="display:inline-flex;gap:6px">
+                ${r.status !== "核對通過"
+                  ? `<button class="btn btn-success btn-sm" onclick="approveReconciliation('${escapeHtml(r.id)}')">通過</button>
+                     <button class="btn btn-danger-outline btn-sm" onclick="rejectReconciliation('${escapeHtml(r.id)}')">退回</button>`
+                  : `<button class="btn btn-primary btn-sm" onclick="createBillingFromRecon('${escapeHtml(r.id)}')">產生請款單</button>`
+                }
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function approveReconciliation(reconId) {
+      const r = appState.reconciliations.find(x => x.id === reconId);
+      if (!r) return;
+      r.status = "核對通過";
+      r.reviewer = "胡予翼";
+      r.remark = "合約金額、稅額與履約憑證覆核無誤，同意請款。";
+      const cert = getCertificate(r.certId);
+      if (cert && cert.status !== "已核可") cert.status = "已核可";
+      const ms = getMilestone(r.milestoneId);
+      if (ms && ms.status === "核對中") ms.status = "可請款";
+      saveState();
+      renderAll();
+      showToast(`核對單 ${r.id} 已核對通過，可進行請款單產生`);
+    }
+
+    function rejectReconciliation(reconId) {
+      const r = appState.reconciliations.find(x => x.id === reconId);
+      if (!r) return;
+      r.status = "退回補正";
+      r.reviewer = "胡予翼";
+      saveState();
+      renderAll();
+      showToast(`核對單 ${r.id} 已標記為退回補正`);
+    }
+
+    function createBillingFromRecon(reconId) {
+      const existing = appState.billingRequests.find(b => b.reconciliationId === reconId);
+      if (existing) {
+        selectedBillingId = existing.id;
+        navigateTo("billing");
+        showToast(`請款單 ${existing.id} 已存在，已為您開啟預覽`);
+        return;
+      }
+      const r = appState.reconciliations.find(x => x.id === reconId);
+      if (!r) return;
+      const newId = `PR-2026-0${81 + appState.billingRequests.length}`;
+      const newReq = {
+        id: newId,
+        contractId: r.contractId,
+        milestoneId: r.milestoneId,
+        reconciliationId: r.id,
+        issueDate: "2026-12-08",
+        dueDate: "2027-01-07",
+        untaxedAmount: r.untaxedAmount,
+        taxAmount: r.taxAmount,
+        deduction: r.deduction,
+        totalAmount: r.payableAmount,
+        status: "待開立發票",
+        notes: "依請款核對通過案件自動產生，請配合於付款期限前匯款。"
+      };
+      appState.billingRequests.unshift(newReq);
+      const ms = getMilestone(r.milestoneId);
+      if (ms) ms.status = "已請款";
+      selectedBillingId = newId;
+      saveState();
+      navigateTo("billing");
+      showToast(`已成功產生請款單 ${newId}`);
+    }
+
+    // 6. Billing Request Page
+    function renderBillingPage() {
+      const listBody = document.getElementById("billingListBody");
+      const filtered = appState.billingRequests.filter(b => {
+        const c = getContract(b.contractId);
+        return matchesSearch([b.id, b.contractId, c?.name, c?.clientName]);
+      });
+
+      if (filtered.length === 0) {
+        listBody.innerHTML = `<tr><td colspan="5" class="empty-state">查無請款單紀錄</td></tr>`;
+      } else {
+        listBody.innerHTML = filtered.map(b => {
+          const c = getContract(b.contractId);
+          const activeStyle = b.id === selectedBillingId ? "background:#eff6ff;" : "";
+          return `
+            <tr style="${activeStyle}">
+              <td><strong>${escapeHtml(b.id)}</strong><div style="font-size:11px;color:var(--text-muted)" class="num">${escapeHtml(b.issueDate)}</div></td>
+              <td>
+                <div style="font-weight:600">${escapeHtml(c ? c.clientName : b.contractId)}</div>
+                <div style="font-size:11.5px;color:var(--text-muted)">${escapeHtml(b.contractId)}</div>
+              </td>
+              <td class="text-right num"><strong>${formatTWD(b.totalAmount)}</strong></td>
+              <td><span class="badge ${badgeClass(b.status)}">${escapeHtml(b.status)}</span></td>
+              <td class="text-right">
+                <button class="btn btn-secondary btn-sm" onclick="selectBilling('${escapeHtml(b.id)}')">預覽</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      const selected = appState.billingRequests.find(b => b.id === selectedBillingId) || filtered[0] || null;
+      const previewEl = document.getElementById("billingPreviewContainer");
+      if (!selected) {
+        previewEl.innerHTML = `<div class="card"><div class="empty-state">請選擇左側請款單以檢視詳細內容</div></div>`;
+        return;
+      }
+      selectedBillingId = selected.id;
+      const c = getContract(selected.contractId);
+      const ms = getMilestone(selected.milestoneId);
+
+      previewEl.innerHTML = `
+        <div class="doc-paper">
+          <div class="doc-header">
+            <div>
+              <div class="doc-title">企業請款單 (PAYMENT REQUEST)</div>
+              <div style="font-size:12.5px;color:var(--text-muted);margin-top:4px">
+                請款單位：企業財務管理部 · 經辦人：胡予翼
+              </div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:15px;font-weight:800" class="num">${escapeHtml(selected.id)}</div>
+              <div style="margin-top:4px"><span class="badge ${badgeClass(selected.status)}">${escapeHtml(selected.status)}</span></div>
+            </div>
+          </div>
+
+          <div class="doc-meta-grid">
+            <div class="doc-meta-item"><span>請款對象 (買受人)</span><strong>${escapeHtml(c ? c.clientName : "")}</strong></div>
+            <div class="doc-meta-item"><span>客戶統一編號</span><strong class="num">${escapeHtml(c ? c.taxId : "")}</strong></div>
+            <div class="doc-meta-item"><span>合約編號與名稱</span><strong>${escapeHtml(c ? `${c.id} · ${c.name}` : selected.contractId)}</strong></div>
+            <div class="doc-meta-item"><span>客戶聯絡窗口</span><strong>${escapeHtml(c ? c.contact : "")}</strong></div>
+            <div class="doc-meta-item"><span>請款開單日期</span><strong class="num">${escapeHtml(selected.issueDate)}</strong></div>
+            <div class="doc-meta-item"><span>約定付款期限</span><strong class="num">${escapeHtml(selected.dueDate)}</strong></div>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>請款項目摘要</th>
+                <th>核對單號</th>
+                <th class="text-right">未稅金額</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <strong>${escapeHtml(ms ? ms.phase : "專案階段款項")}</strong>
+                  <div style="font-size:12px;color:var(--text-muted)">${escapeHtml(ms ? ms.condition : "")}</div>
+                </td>
+                <td class="num">${escapeHtml(selected.reconciliationId || "專案直接請款")}</td>
+                <td class="text-right num">${formatTWD(selected.untaxedAmount)}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="doc-totals">
+            <div class="doc-total-row"><span>未稅銷售額</span><span class="num">${formatTWD(selected.untaxedAmount)}</span></div>
+            <div class="doc-total-row"><span>營業稅 (5%)</span><span class="num">${formatTWD(selected.taxAmount)}</span></div>
+            <div class="doc-total-row"><span>保留款 / 扣款</span><span class="num">${selected.deduction > 0 ? "-" + formatTWD(selected.deduction) : "NT$ 0"}</span></div>
+            <div class="doc-total-row grand"><span>本次實請總額</span><span class="num">${formatTWD(selected.totalAmount)}</span></div>
+          </div>
+
+          <div style="margin-top:18px;padding:12px 14px;background:var(--bg-subtle);border-radius:8px;font-size:12.5px">
+            <div><strong>指定匯款帳戶：</strong>${escapeHtml(c ? c.bankInfo : "")}</div>
+            <div style="margin-top:4px;color:var(--text-secondary)"><strong>備註說明：</strong>${escapeHtml(selected.notes)}</div>
+          </div>
+
+          <div class="no-print" style="margin-top:20px;display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-secondary" onclick="window.print()">列印 / 另存 PDF</button>
+            <button class="btn btn-primary" onclick="generateInvoiceFromBilling('${escapeHtml(selected.id)}')">轉入開票資料草稿 &rarr;</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectBilling(id) {
+      selectedBillingId = id;
+      renderBillingPage();
+    }
+
+    function openNewBillingModal() {
+      const readyRecons = appState.reconciliations.filter(r => r.status === "核對通過");
+      document.getElementById("modalTitle").textContent = "建立新請款單";
+      if (readyRecons.length === 0) {
+        document.getElementById("modalBody").innerHTML = `
+          <div class="empty-state">
+            目前尚無「核對通過」的案件可供建立請款單，請先至「請款核對」頁面審核通過案件。
+          </div>
+        `;
+        document.getElementById("modalFooter").innerHTML = `
+          <button class="btn btn-secondary" onclick="closeModal()">關閉</button>
+          <button class="btn btn-primary" onclick="closeModal();navigateTo('reconciliation')">前往請款核對</button>
+        `;
+        openModal();
+        return;
+      }
+      document.getElementById("modalBody").innerHTML = `
+        <form id="newBillingForm" class="form-grid">
+          <div class="form-field full">
+            <label>選擇核對通過案件 (自動帶入金額)</label>
+            <select class="select-input" name="reconId" required>
+              ${readyRecons.map(r => {
+                const c = getContract(r.contractId);
+                const ms = getMilestone(r.milestoneId);
+                return `<option value="${escapeHtml(r.id)}">${escapeHtml(r.id)} · ${escapeHtml(c?.clientName || "")} · ${escapeHtml(ms?.phase || "")} (${formatTWD(r.payableAmount)})</option>`;
+              }).join("")}
+            </select>
+          </div>
+          <div class="form-field">
+            <label>請款日期</label>
+            <input class="text-input" type="date" name="issueDate" required value="2026-12-08"/>
+          </div>
+          <div class="form-field">
+            <label>付款到期日</label>
+            <input class="text-input" type="date" name="dueDate" required value="2027-01-07"/>
+          </div>
+          <div class="form-field full">
+            <label>請款備註</label>
+            <textarea class="text-input" name="notes" rows="2">請依合約約定條件如期撥款，感謝配合。</textarea>
+          </div>
+        </form>
+      `;
+      document.getElementById("modalFooter").innerHTML = `
+        <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+        <button class="btn btn-primary" onclick="submitNewBilling()">產生請款單</button>
+      `;
+      openModal();
+    }
+
+    function submitNewBilling() {
+      const form = document.getElementById("newBillingForm");
+      if (!form.reportValidity()) return;
+      const fd = new FormData(form);
+      const reconId = fd.get("reconId");
+      const r = appState.reconciliations.find(x => x.id === reconId);
+      if (!r) return;
+      const newId = `PR-2026-0${81 + appState.billingRequests.length}`;
+      appState.billingRequests.unshift({
+        id: newId,
+        contractId: r.contractId,
+        milestoneId: r.milestoneId,
+        reconciliationId: r.id,
+        issueDate: fd.get("issueDate"),
+        dueDate: fd.get("dueDate"),
+        untaxedAmount: r.untaxedAmount,
+        taxAmount: r.taxAmount,
+        deduction: r.deduction,
+        totalAmount: r.payableAmount,
+        status: "待開立發票",
+        notes: fd.get("notes").trim()
+      });
+      const ms = getMilestone(r.milestoneId);
+      if (ms) ms.status = "已請款";
+      selectedBillingId = newId;
+      saveState();
+      closeModal();
+      renderAll();
+      showToast(`已建立請款單 ${newId}`);
+    }
+
+    function generateInvoiceFromBilling(billingId) {
+      const existing = appState.invoiceDrafts.find(inv => inv.billingId === billingId);
+      if (existing) {
+        selectedInvoiceId = existing.id;
+        navigateTo("invoices");
+        showToast(`開票草稿 ${existing.id} 已存在`);
+        return;
+      }
+      const b = appState.billingRequests.find(x => x.id === billingId);
+      if (!b) return;
+      const c = getContract(b.contractId);
+      const ms = getMilestone(b.milestoneId);
+      const newId = `INV-D-2026-0${41 + appState.invoiceDrafts.length}`;
+      appState.invoiceDrafts.unshift({
+        id: newId,
+        billingId: b.id,
+        contractId: b.contractId,
+        invoiceType: "三聯式電子發票 (B2B)",
+        buyerName: c ? c.clientName : "",
+        buyerTaxId: c ? c.taxId : "",
+        taxType: "應稅 (5%)",
+        itemDesc: `${c ? c.name : b.contractId}－${ms ? ms.phase : "專案款項"}`,
+        qty: 1,
+        unitPrice: b.untaxedAmount,
+        untaxedAmount: b.untaxedAmount,
+        taxAmount: b.taxAmount,
+        totalAmount: b.totalAmount,
+        draftDate: "2026-12-08",
+        remark: `合約編號 ${b.contractId} / 請款單 ${b.id}`,
+        status: "待開立確認"
+      });
+      selectedInvoiceId = newId;
+      saveState();
+      navigateTo("invoices");
+      showToast(`已由請款單 ${b.id} 生成開票草稿 ${newId}`);
+    }
+
+    // 7. Invoice Drafts Page
+    function renderInvoicesPage() {
+      const listBody = document.getElementById("invoiceDraftListBody");
+      const filtered = appState.invoiceDrafts.filter(inv =>
+        matchesSearch([inv.id, inv.buyerName, inv.buyerTaxId, inv.billingId, inv.itemDesc])
+      );
+
+      if (filtered.length === 0) {
+        listBody.innerHTML = `<tr><td colspan="5" class="empty-state">查無開票資料草稿</td></tr>`;
+      } else {
+        listBody.innerHTML = filtered.map(inv => {
+          const activeStyle = inv.id === selectedInvoiceId ? "background:#eff6ff;" : "";
+          return `
+            <tr style="${activeStyle}">
+              <td><strong>${escapeHtml(inv.id)}</strong><div style="font-size:11px;color:var(--text-muted)">${escapeHtml(inv.billingId || "手動草稿")}</div></td>
+              <td>
+                <div style="font-weight:600">${escapeHtml(inv.buyerName)}</div>
+                <div style="font-size:11.5px;color:var(--text-muted)" class="num">統編：${escapeHtml(inv.buyerTaxId)}</div>
+              </td>
+              <td class="text-right num"><strong>${formatTWD(inv.totalAmount)}</strong></td>
+              <td><span class="badge ${badgeClass(inv.status)}">${escapeHtml(inv.status)}</span></td>
+              <td class="text-right">
+                <button class="btn btn-secondary btn-sm" onclick="selectInvoice('${escapeHtml(inv.id)}')">檢視</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      const selected = appState.invoiceDrafts.find(inv => inv.id === selectedInvoiceId) || filtered[0] || null;
+      const previewEl = document.getElementById("invoicePreviewContainer");
+      if (!selected) {
+        previewEl.innerHTML = `<div class="card"><div class="empty-state">請選擇左側開票草稿以檢視發票明細</div></div>`;
+        return;
+      }
+      selectedInvoiceId = selected.id;
+      const taxValid = /^\d{8}$/.test(selected.buyerTaxId);
+
+      previewEl.innerHTML = `
+        <div class="doc-paper">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:12px;flex-wrap:wrap">
+            <div>
+              <strong style="font-size:16px">開票資料草稿預覽 · ${escapeHtml(selected.id)}</strong>
+              <div style="font-size:12px;color:var(--text-muted)">確認買受人抬頭、統一編號與 5% 營業稅無誤後即可匯出開票</div>
+            </div>
+            <span class="badge ${badgeClass(selected.status)}">${escapeHtml(selected.status)}</span>
+          </div>
+
+          <div class="invoice-frame">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1.5px solid #334155;padding-bottom:12px;margin-bottom:14px">
+              <div>
+                <div style="font-size:17px;font-weight:800;letter-spacing:1px">${escapeHtml(selected.invoiceType)}</div>
+                <div style="font-size:12px;color:#475569;margin-top:2px">草稿建立日期：<span class="num">${escapeHtml(selected.draftDate)}</span></div>
+              </div>
+              <div class="invoice-stamp">${selected.status === "已匯出開票" ? "已確認匯出" : "開票草稿 DRAFT"}</div>
+            </div>
+
+            <div class="doc-meta-grid" style="background:#ffffff">
+              <div class="doc-meta-item"><span>買受人抬頭</span><strong>${escapeHtml(selected.buyerName)}</strong></div>
+              <div class="doc-meta-item">
+                <span>統一編號</span>
+                <strong class="num">${escapeHtml(selected.buyerTaxId)} ${taxValid ? "✓ 格式正確" : "⚠ 需為8碼數字"}</strong>
+              </div>
+              <div class="doc-meta-item"><span>課稅別</span><strong>${escapeHtml(selected.taxType)}</strong></div>
+              <div class="doc-meta-item"><span>關聯請款單號</span><strong class="num">${escapeHtml(selected.billingId || "無")}</strong></div>
+            </div>
+
+            <table>
+              <thead>
+                <tr>
+                  <th>品名規格</th>
+                  <th class="text-center">數量</th>
+                  <th class="text-right">單價 (未稅)</th>
+                  <th class="text-right">金額 (未稅)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>${escapeHtml(selected.itemDesc)}</td>
+                  <td class="text-center num">${selected.qty}</td>
+                  <td class="text-right num">${formatTWD(selected.unitPrice)}</td>
+                  <td class="text-right num">${formatTWD(selected.untaxedAmount)}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="doc-totals">
+              <div class="doc-total-row"><span>銷售額合計 (未稅)</span><span class="num">${formatTWD(selected.untaxedAmount)}</span></div>
+              <div class="doc-total-row"><span>營業稅額 (5%)</span><span class="num">${formatTWD(selected.taxAmount)}</span></div>
+              <div class="doc-total-row grand"><span>發票總計 (含稅)</span><span class="num">${formatTWD(selected.totalAmount)}</span></div>
+            </div>
+
+            <div style="margin-top:14px;padding-top:10px;border-top:1px dashed #cbd5e1;font-size:12px;color:#475569">
+              <strong>發票備註欄：</strong>${escapeHtml(selected.remark)}
+            </div>
+          </div>
+
+          <div class="no-print" style="margin-top:18px;display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-secondary" onclick="openInvoiceDraftModal('${escapeHtml(selected.id)}')">編輯草稿</button>
+            <button class="btn btn-secondary" onclick="window.print()">列印開票單</button>
+            ${selected.status !== "已匯出開票"
+              ? `<button class="btn btn-success" onclick="finalizeInvoiceDraft('${escapeHtml(selected.id)}')">確認匯出開票</button>`
+              : `<button class="btn btn-primary" onclick="copyInvoiceSummary('${escapeHtml(selected.id)}')">複製開票摘要</button>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function selectInvoice(id) {
+      selectedInvoiceId = id;
+      renderInvoicesPage();
+    }
+
+    function finalizeInvoiceDraft(id) {
+      const inv = appState.invoiceDrafts.find(x => x.id === id);
+      if (!inv) return;
+      inv.status = "已匯出開票";
+      const b = appState.billingRequests.find(x => x.id === inv.billingId);
+      if (b) b.status = "已送出請款";
+      saveState();
+      renderAll();
+      showToast(`開票草稿 ${inv.id} 已確認匯出開票`);
+    }
+
+    function copyInvoiceSummary(id) {
+      const inv = appState.invoiceDrafts.find(x => x.id === id);
+      if (!inv) return;
+      const summary = `發票草稿:${inv.id} | 買受人:${inv.buyerName} | 統編:${inv.buyerTaxId} | 品名:${inv.itemDesc} | 未稅:${inv.untaxedAmount} | 稅額:${inv.taxAmount} | 含稅總計:${inv.totalAmount}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(summary).then(() => showToast("已複製開票摘要到剪貼簿"));
+      } else {
+        showToast("已產生開票摘要：" + inv.id);
+      }
+    }
+
+    function openInvoiceDraftModal(draftId) {
+      const existing = draftId ? appState.invoiceDrafts.find(x => x.id === draftId) : null;
+      document.getElementById("modalTitle").textContent = existing ? `編輯開票資料草稿 (${existing.id})` : "新增開票資料草稿";
+      document.getElementById("modalBody").innerHTML = `
+        <form id="invoiceDraftForm" class="form-grid">
+          <div class="form-field">
+            <label>草稿編號</label>
+            <input class="text-input" name="id" required value="${escapeHtml(existing ? existing.id : `INV-D-2026-0${41 + appState.invoiceDrafts.length}`)}" ${existing ? "readonly" : ""}/>
+          </div>
+          <div class="form-field">
+            <label>發票種類</label>
+            <select class="select-input" name="invoiceType">
+              ${["三聯式電子發票 (B2B)", "三聯式統一發票", "電子計算機發票"].map(t => `<option value="${t}" ${existing?.invoiceType === t ? "selected" : ""}>${t}</option>`).join("")}
+            </select>
+          </div>
+          <div class="form-field">
+            <label>買受人名稱</label>
+            <input class="text-input" name="buyerName" required value="${escapeHtml(existing?.buyerName || "")}"/>
+          </div>
+          <div class="form-field">
+            <label>統一編號 (8碼)</label>
+            <input class="text-input" name="buyerTaxId" required maxlength="8" pattern="\\d{8}" value="${escapeHtml(existing?.buyerTaxId || "")}"/>
+          </div>
+          <div class="form-field full">
+            <label>品名規格</label>
+            <input class="text-input" name="itemDesc" required value="${escapeHtml(existing?.itemDesc || "")}"/>
+          </div>
+          <div class="form-field">
+            <label>未稅金額 (TWD)</label>
+            <input class="text-input" type="number" name="untaxedAmount" required min="1" value="${existing?.untaxedAmount || 100000}"/>
+          </div>
+          <div class="form-field">
+            <label>課稅別</label>
+            <select class="select-input" name="taxType">
+              <option value="應稅 (5%)" ${existing?.taxType === "應稅 (5%)" ? "selected" : ""}>應稅 (5%)</option>
+              <option value="零稅率 (0%)" ${existing?.taxType === "零稅率 (0%)" ? "selected" : ""}>零稅率 (0%)</option>
+            </select>
+          </div>
+          <div class="form-field full">
+            <label>發票備註欄</label>
+            <input class="text-input" name="remark" value="${escapeHtml(existing?.remark || "")}"/>
+          </div>
+        </form>
+      `;
+      document.getElementById("modalFooter").innerHTML = `
+        <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+        <button class="btn btn-primary" onclick="saveInvoiceDraft('${escapeHtml(existing?.id || "")}')">儲存草稿</button>
+      `;
+      openModal();
+    }
+
+    function saveInvoiceDraft(editId) {
+      const form = document.getElementById("invoiceDraftForm");
+      if (!form.reportValidity()) return;
+      const fd = new FormData(form);
+      const untaxed = Number(fd.get("untaxedAmount"));
+      const taxType = fd.get("taxType");
+      const tax = taxType.includes("5%") ? Math.round(untaxed * 0.05) : 0;
+      const existing = editId ? appState.invoiceDrafts.find(x => x.id === editId) : null;
+
+      const record = {
+        id: fd.get("id").trim(),
+        billingId: existing?.billingId || "",
+        contractId: existing?.contractId || "",
+        invoiceType: fd.get("invoiceType"),
+        buyerName: fd.get("buyerName").trim(),
+        buyerTaxId: fd.get("buyerTaxId").trim(),
+        taxType,
+        itemDesc: fd.get("itemDesc").trim(),
+        qty: 1,
+        unitPrice: untaxed,
+        untaxedAmount: untaxed,
+        taxAmount: tax,
+        totalAmount: untaxed + tax,
+        draftDate: existing?.draftDate || "2026-12-08",
+        remark: fd.get("remark").trim(),
+        status: existing?.status || "草稿編輯中"
+      };
+
+      if (editId) {
+        const idx = appState.invoiceDrafts.findIndex(x => x.id === editId);
+        if (idx >= 0) appState.invoiceDrafts[idx] = record;
+        showToast(`已更新開票草稿 ${record.id}`);
+      } else {
+        appState.invoiceDrafts.unshift(record);
+        showToast(`已新增開票草稿 ${record.id}`);
+      }
+      selectedInvoiceId = record.id;
+      saveState();
+      closeModal();
+      renderAll();
+    }
+
+    // Modal & Toast utilities
+    function openModal() {
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+    }
+
+    function showToast(msg) {
+      const wrap = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => {
+        el.remove();
+      }, 3000);
+    }
+
+    // Initialize App
+    renderAll();
+  </script>
+</body>
+</html>
